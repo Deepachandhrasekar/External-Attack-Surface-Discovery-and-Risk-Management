@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attack Surface Scanner</title>
+</head>
+<body>
+    <h2>Enter Target IP / Domain</h2>
+
+    {% if error %}
+        <p style="color:red">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST">
+        <input type="text" name="target" required>
+        <button type="submit">Scan</button>
+    </form>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Scan Report</title>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<h2>Risk Summary</h2>
+
+<table border="1" cellpadding="8" cellspacing="0">
+<tr>
+  <th>Category</th>
+  <th>Issue</th>
+  <th>Severity</th>
+  <th>Weight</th>
+</tr>
+
+{% for f in findings %}
+<tr>
+  <td>{{ f.category }}</td>
+  <td>{{ f.issue }}</td>
+  <td>{{ f.severity }}</td>
+  <td>{{ f.weight }}</td>
+</tr>
+{% endfor %}
+</table>
+
+<br>
+
+<h3>Total Risk Score: {{ risk.total_score }}</h3>
+<h3>Risk Level: {{ risk.risk_level }}</h3>
+
+<hr>
+
+<!-- ================= BAR CHART ================= -->
+<h3>Risk Weight by Category</h3>
+
+<canvas id="riskChart" width="500"></canvas>
+
+<script>
+const riskData = {
+    labels: [{% for f in findings %}"{{ f.category }}",{% endfor %}],
+    datasets: [{
+        label: 'Risk Weight',
+        data: [{% for f in findings %}{{ f.weight }},{% endfor %}],
+        backgroundColor: [
+            {% for f in findings %}
+                {% if f.severity == "CRITICAL" %}'rgba(255, 0, 0, 0.6)',
+                {% elif f.severity == "HIGH" %}'rgba(255, 165, 0, 0.6)',
+                {% elif f.severity == "MEDIUM" %}'rgba(255, 255, 0, 0.6)',
+                {% else %}'rgba(0, 200, 0, 0.6)',
+                {% endif %}
+            {% endfor %}
+        ],
+        borderColor: 'rgba(0,0,0,0.8)',
+        borderWidth: 1
+    }]
+};
+
+new Chart(document.getElementById('riskChart'), {
+    type: 'bar',
+    data: riskData,
+    options: {
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+</script>
+
+<hr>
+
+<!-- ================= PIE CHART ================= -->
+<h3>Severity Distribution</h3>
+
+<canvas id="severityChart" width="400"></canvas>
+
+<script>
+const severityCounts = {
+    CRITICAL: 0,
+    HIGH: 0,
+    MEDIUM: 0,
+    LOW: 0
+};
+
+{% for f in findings %}
+severityCounts["{{ f.severity }}"]++;
+{% endfor %}
+
+new Chart(document.getElementById('severityChart'), {
+    type: 'pie',
+    data: {
+        labels: Object.keys(severityCounts),
+        datasets: [{
+            data: Object.values(severityCounts),
+            backgroundColor: [
+                'rgba(255, 0, 0, 0.7)',    // CRITICAL
+                'rgba(255, 165, 0, 0.7)',  // HIGH
+                'rgba(255, 255, 0, 0.7)',  // MEDIUM
+                'rgba(0, 200, 0, 0.7)'     // LOW
+            ]
+        }]
+    }
+});
+</script>
+
+</body>
+</html>
